@@ -1,5 +1,5 @@
-using namespace std;
 #include <algorithm>
+#include <cstdint>
 #include <sstream>
 #include <vector>
 #include <map>
@@ -11,16 +11,16 @@ using namespace std;
 
 using namespace std;
 
-u_int64_t hsum(string &s)
+uint64_t hsum(const string &s)
 {
-    u_int64_t hash = std::accumulate(s.begin(), s.end(), uint64_t{0}, [](uint64_t sum, char c)
-                                     { return sum + static_cast<unsigned char>(c); });
+    uint64_t hash = std::accumulate(s.begin(), s.end(), uint64_t{0}, [](uint64_t sum, char c)
+                                    { return sum + static_cast<unsigned char>(c); });
     return hash;
 }
 
-void createworkingset(std::vector<string> &keys, std::map<string, u_int64_t> &wtohash)
+void createworkingset(const std::vector<string> &keys, std::map<string, uint64_t> &wtohash)
 {
-    for (auto &key : keys)
+    for (const auto &key : keys)
     {
         wtohash[key] = hsum(key);
     }
@@ -29,7 +29,7 @@ void createworkingset(std::vector<string> &keys, std::map<string, u_int64_t> &wt
 int main()
 {
     string line;
-    std::map<std::string, u_int64_t> stohash;
+    std::map<std::string, uint64_t> stohash;
     std::unordered_map<std::string, size_t> lastbefore;
     while (getline(cin, line))
     {
@@ -42,6 +42,8 @@ int main()
         {
             tokens.push_back(word);
         }
+        if (tokens.empty())
+            continue;
 
         if (tokens[0] == "KEYS")
         {
@@ -51,25 +53,30 @@ int main()
         }
         else
         {
+            if (tokens.size() < 2)
+                continue;
             int moved = 0;
-            size_t nodes = static_cast<size_t>(std::stoul(tokens[1]));
+            size_t nodes = std::stoul(tokens[1]);
+            if (nodes == 0)
+                continue;
             for (const auto &[key, val] : stohash)
             {
                 size_t temp = val % nodes;
                 if (tokens[0] == "AFTER")
                 {
-                    if (lastbefore.find(key) != lastbefore.end() && lastbefore[key] != temp)
+                    auto it = lastbefore.find(key);
+                    if (it != lastbefore.end() && it->second != temp)
                         moved += 1;
                 }
                 else if (tokens[0] == "BEFORE")
                 {
                     lastbefore[key] = temp;
                 }
-                cout << key << ": " << temp << std::endl;
+                cout << key << ": " << temp << "\n";
             }
             if (tokens[0] == "AFTER")
             {
-                cout << "moved=" << moved << std::endl;
+                cout << "moved=" << moved << "\n";
             }
         }
     }
